@@ -30,9 +30,15 @@ def send_notification(email, spots_and_details):
     msg['Subject'] = subject
     msg['From'] = SMTP_USERNAME
     msg['To'] = email
+    SMTP_SERVER = "smtp.gmail.com"
+    SMTP_PORT = 587
     server = smtplib.SMTP(SMTP_SERVER, SMTP_PORT)
     server.starttls()
-    server.login(SMTP_USERNAME, SMTP_PASSWORD)
+    try:
+        server.login(SMTP_USERNAME, SMTP_PASSWORD)
+    except smtplib.SMTPAuthenticationError as e:
+        logging.error(f"Gmail authentication failed: {e}. Check that you are using an App Password, not your regular password.")
+        raise
     server.sendmail(SMTP_USERNAME, [email], msg.as_string())
     server.quit()
 
